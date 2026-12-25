@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>직업 카드 뽑기</title>
+<meta name="claude:search" content="판타지와 게임에 나올 법한 직업 80개 중 5장을 무작위로 뽑고, 그중 2장을 골라 완성하면 첫 번째 카드는 왼쪽에 공, 두 번째 카드는 오른쪽에 수라는 글자와 함께 크게 보여주는 카드 뽑기 페이지입니다. 분홍빛 파스텔 배경에 귀여운 3:5 비율 카드가 나오고, 완성할 때 두구두구 효과음이 납니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root{--pk:#ff5fa2;--pk2:#ffc2dd;--ink:#6b3a4e;--bg:#fff3f8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);background:var(--bg) radial-gradient(#ffd9ea 2px,transparent 2.5px) 0 0/22px 22px;font-family:"Jua","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px 40px;text-align:center}
+h1{font-size:30px;margin:6px 0 4px;color:var(--pk);-webkit-text-stroke:5px #fff;paint-order:stroke fill;text-shadow:0 3px 0 var(--pk2)}
+.sub{margin:0 0 18px;font-size:16px;min-height:24px}
+#snd{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;border:0;background:#fff;border-radius:999px;width:38px;height:38px;font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,.12);cursor:pointer}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.card{--h:330;position:relative;aspect-ratio:3/5;container-type:inline-size;width:calc((100% - 24px)/3);max-width:140px;border-radius:14px;cursor:pointer;user-select:none;background:hsl(var(--h) 90% 93%);border:3px solid hsl(var(--h) 75% 74%);box-shadow:0 5px 0 hsl(var(--h) 65% 64%);transition:transform .2s,box-shadow .2s,opacity .5s}
+.card .in{width:100%;height:100%;padding:6cqw;display:flex;flex-direction:column;align-items:center}
+.card .tag{font-size:9cqw;color:hsl(var(--h) 60% 52%);letter-spacing:1px}
+.card .pic{width:74cqw;aspect-ratio:1;border-radius:22cqw;background:#fff;display:grid;place-items:center;font-size:42cqw;line-height:1;margin-top:3cqw;border:2px dashed hsl(var(--h) 75% 78%)}
+.card .nm{margin-top:auto;width:100%;padding:3cqw 2cqw;border-radius:6cqw;background:hsl(var(--h) 70% 62%);color:#fff;font-size:12cqw;line-height:1.2;text-wrap:balance;word-break:keep-all}
+.card.sel{transform:translateY(-10px) scale(1.04);box-shadow:0 0 0 4px var(--pk),0 12px 0 hsl(var(--h) 65% 64%)}
+.card .bd{position:absolute;top:-10px;right:-10px;width:22cqw;aspect-ratio:1;border-radius:50%;background:var(--pk);color:#fff;border:3px solid #fff;display:none;place-items:center;font-size:14cqw}
+.card.sel .bd{display:grid}
+.card.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(var(--i)*90ms)}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.6) rotate(-6deg)}}
+.card.shake{animation:shk .12s linear infinite alternate}
+@keyframes shk{from{transform:rotate(-5deg) translateY(-10px)}to{transform:rotate(5deg) translateY(-10px)}}
+.card.out{opacity:0;transform:scale(.4);pointer-events:none}
+.big{width:calc((100% - 16px)/2);max-width:220px;cursor:default;animation:land .7s cubic-bezier(.3,1.5,.5,1) backwards,float 3s ease-in-out .7s infinite}
+.big.r{animation-delay:.15s,.85s}
+@keyframes land{from{opacity:0;transform:translateY(-40px) scale(.5)}}
+@keyframes float{50%{transform:translateY(-6px)}}
+.col{display:flex;flex-direction:column;align-items:center;width:calc((100% - 16px)/2);max-width:220px}
+.col .card{width:100%}
+.lab{margin-top:14px;font-size:64px;line-height:1;color:var(--pk);-webkit-text-stroke:8px #fff;paint-order:stroke fill;text-shadow:0 4px 0 var(--pk2);animation:land .7s .5s cubic-bezier(.3,1.5,.5,1) backwards}
+.btns{margin-top:26px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:14px 28px;font:inherit;font-size:20px;background:var(--pk);color:#fff;box-shadow:0 5px 0 #d93f84;cursor:pointer}
+.btn.sec{background:#fff;color:var(--pk);box-shadow:0 5px 0 var(--pk2)}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #d93f84}
+.btn:disabled{opacity:.45;cursor:default}
+#drum{position:fixed;left:0;right:0;top:12%;text-align:center;font-size:min(14vw,64px);color:var(--pk);-webkit-text-stroke:8px #fff;paint-order:stroke fill;z-index:20;pointer-events:none;animation:beat .25s ease-in-out infinite alternate}
+@keyframes beat{from{transform:scale(.92) rotate(-2deg)}to{transform:scale(1.08) rotate(2deg)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<button id="snd" aria-label="효과음 켜기/끄기">🔊</button>
+<div class="wrap">
+  <h1>🎴 직업 카드 뽑기</h1>
+  <p class="sub" id="sub"></p>
+  <div id="area"></div>
+  <div class="btns" id="btns"></div>
+</div>
+<div id="drum" hidden>두구두구두구…</div>
+<script>
+(function(){
+const RAW="용사 ⚔️,마법사 🧙,전사 🛡️,궁수 🏹,도적 🗡️,힐러 💖,성기사 🕊️,소환사 🔮,연금술사 ⚗️,대장장이 🔨,음유시인 🎻,네크로맨서 💀,드루이드 🌳,수도승 🧘,레인저 🦌,암살자 🌑,사무라이 ⛩️,닌자 🥷,마검사 ⚡,현자 📜,룬 마법사 🔷,마법 부여사 🪄,용기사 🐉,마수 조련사 🐺,퇴마사 🧿,해적 🏴‍☠️,현상금 사냥꾼 💰,던전 탐험가 🔦,보물 사냥꾼 💎,왕실 근위대 👑,궁정 마법사 🎩,흑마법사 🦇,정령술사 🍃,시간술사 ⏳,점성술사 🔭,물약 상인 🧪,모험가 길드 접수원 📋,마을 촌장 🏘️,여관 주인 🛏️,마녀 🧹,용 사냥꾼 🐲,유령 사냥꾼 👻,몬스터 도감 연구가 📖,마법학교 교장 🏫,지팡이 장인 🪵,던전 설계자 🗺️,마왕 😈,마왕군 회계 담당 🧮,슬라임 사육사 🟢,요정 우체부 🧚,구름 낚시꾼 ☁️,별 줍는 사람 ⭐,꿈 수집가 💭,그림자 도둑 🌘,마법 요리사 🍲,골렘 수리공 🔧,마법 비행선 조종사 🎈,고대 유적 학자 🏺,검투사 🏛️,우주 해적 🚀,로봇 정비사 🤖,인어 통역사 🧜,좀비 사냥꾼 🧟,뱀파이어 사냥꾼 🧛,요리사 🍳,소방관 🚒,경찰관 🚓,우체부 ✉️,농부 🌾,어부 🎣,제빵사 🥐,사서 📚,파일럿 ✈️,우주비행사 🧑‍🚀,탐정 🔍,사진작가 📷,수의사 🐾,만화가 ✏️,게임 개발자 🎮,등대지기 🗼";
+const JOBS=RAW.split(',').map(function(s,i){const k=s.lastIndexOf(' ');return{name:s.slice(0,k),emo:s.slice(k+1),h:(i*47)%360}});
+const $=function(id){return document.getElementById(id)};
+const area=$('area'),btns=$('btns'),sub=$('sub'),drum=$('drum');
+let hand=[],sel=[],busy=false,snd=true,actx=null;
+
+/* 효과음 */
+function audio(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{actx&&actx.resume()}catch(e){}}
+function noise(t,dur,vol,freq){const n=Math.floor(actx.sampleRate*dur),b=actx.createBuffer(1,n,actx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=actx.createBufferSource();s.buffer=b;const f=actx.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;const g=actx.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(actx.destination);s.start(t)}
+function tom(t,vol){const o=actx.createOscillator(),g=actx.createGain();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(70,t+.15);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.2)}
+function ding(t){[880,1318,1760].forEach(function(f,i){const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18/(i+1),t);g.gain.exponentialRampToValueAtTime(.001,t+1.2);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+1.3)});noise(t,.6,.3,6000)}
+function roll(D){if(!snd||!actx)return;try{const t0=actx.currentTime+.05;let t=0,g=.16,i=0;while(t<D){noise(t0+t,.07,.2+.5*t/D,1800);if(i%2===0)tom(t0+t,.3);t+=g;g=Math.max(.04,g*.93);i++}ding(t0+D)}catch(e){}}
+$('snd').onclick=function(){snd=!snd;$('snd').textContent=snd?'🔊':'🔇'};
+
+/* 카드 */
+function mk(j,cls){
+  const c=document.createElement('div');c.className='card '+(cls||'');c.style.setProperty('--h',j.h);
+  const t=document.createElement('div');t.className='tag';t.textContent='✦ JOB ✦';
+  const p=document.createElement('div');p.className='pic';p.textContent=j.emo;
+  const n=document.createElement('div');n.className='nm';n.textContent=j.name;
+  const b=document.createElement('div');b.className='bd';
+  const w=document.createElement('div');w.className='in';w.append(t,p,n);c.append(w,b);return c;
+}
+function btn(t,fn,sec,id){const b=document.createElement('button');b.className='btn'+(sec?' sec':'');b.textContent=t;b.onclick=fn;if(id)b.id=id;btns.append(b);return b}
+
+function start(){
+  hand=[];sel=[];busy=false;area.textContent='';btns.textContent='';
+  sub.textContent='버튼을 누르면 직업 카드 5장이 나와요!';
+  btn('🎴 뽑기',draw);
+}
+function draw(){
+  audio();busy=false;sel=[];area.textContent='';btns.textContent='';
+  const a=JOBS.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const x=a[i];a[i]=a[j];a[j]=x}
+  hand=a.slice(0,5);
+  const row=document.createElement('div');row.className='row';
+  hand.forEach(function(j,i){
+    const c=mk(j,'pop');c.style.setProperty('--i',i);
+    c.onclick=function(){toggle(i,c)};row.append(c);j.el=c;
+  });
+  area.append(row);
+  btn('다시 뽑기',draw,true);btn('💖 완성',complete,false,'done').disabled=true;
+  refresh();
+}
+function toggle(i,c){
+  if(busy)return;
+  const k=sel.indexOf(i);
+  if(k>=0)sel.splice(k,1);
+  else if(sel.length<2)sel.push(i);
+  else{sub.textContent='카드는 2장만 고를 수 있어요. 고른 카드를 다시 누르면 취소돼요!';return}
+  refresh();
+}
+function refresh(){
+  hand.forEach(function(j,i){const k=sel.indexOf(i);j.el.classList.toggle('sel',k>=0);j.el.querySelector('.bd').textContent=k>=0?k+1:''});
+  $('done').disabled=sel.length!==2;
+  sub.textContent=sel.length===2?'좋아요! 완성 버튼을 눌러보세요':'카드를 2장 골라주세요 ('+sel.length+'/2) · 먼저 고른 카드가 공이에요';
+}
+function complete(){
+  if(sel.length!==2||busy)return;busy=true;audio();
+  btns.textContent='';sub.textContent='';
+  hand.forEach(function(j,i){j.el.classList.add(sel.indexOf(i)>=0?'shake':'out')});
+  drum.hidden=false;roll(2.0);
+  setTimeout(function(){drum.hidden=true;show()},2050);
+}
+function show(){
+  const a=hand[sel[0]],b=hand[sel[1]];
+  area.textContent='';
+  const row=document.createElement('div');row.className='row';row.style.gap='16px';
+  [[a,'공',''],[b,'수','r']].forEach(function(x){
+    const col=document.createElement('div');col.className='col';
+    const c=mk(x[0],'big '+x[2]);const l=document.createElement('div');l.className='lab';l.textContent=x[1];
+    col.append(c,l);row.append(col);
+  });
+  area.append(row);
+  sub.textContent='짜잔! 이 조합은 어때요?';
+  btn('🎴 다시 뽑기',draw);
+}
+start();
+})();
+</script>
+</body>
+</html>
